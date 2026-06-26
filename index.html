@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found Board</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: #f0ebf8;
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #202124;
+    }
+
+    .wrap { max-width: 720px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .topbar h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: #202124;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar h1 i { color: #534AB7; font-size: 22px; }
+    .topbar span { font-size: 13px; color: #888; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 5px 13px;
+      border-radius: 20px;
+      border: 1px solid #dadce0;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .pill:hover { border-color: #7F77DD; }
+
+    .pill.active {
+      background: #EEEDFE;
+      border-color: #7F77DD;
+      color: #3C3489;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover {
+      border-color: #b0a8e8;
+      box-shadow: 0 2px 8px rgba(83,74,183,0.08);
+    }
+
+    .cat-icon { font-size: 24px; margin-bottom: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .badge.lost  { background: #FAECE7; color: #993C1D; }
+    .badge.found { background: #E1F5EE; color: #0F6E56; }
+
+    .card h3 { font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 4px; }
+
+    .card .loc {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card .meta { font-size: 11px; color: #aaa; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .empty i { font-size: 32px; display: block; margin-bottom: 8px; }
+
+    .divider { height: 1px; background: #e0e0e0; margin: 1.5rem 0; }
+
+    .form-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .form-title { font-size: 16px; font-weight: 500; color: #202124; margin-bottom: 1rem; }
+
+    .toggle { display: flex; gap: 8px; margin-bottom: 1rem; }
+
+    .tog-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+      background: #fafafa;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tog-btn.active-lost  { background: #FAECE7; border-color: #D85A30; color: #993C1D; font-weight: 500; }
+    .tog-btn.active-found { background: #E1F5EE; border-color: #1D9E75; color: #0F6E56; font-weight: 500; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label { display: block; font-size: 12px; color: #555; margin-bottom: 5px; }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fafafa;
+      color: #202124;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #7F77DD;
+      background: #fff;
+      box-shadow: 0 0 0 3px #EEEDFE;
+    }
+
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23888' d='M5 7L1 3h8z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      padding-right: 28px;
+    }
+
+    .field textarea { resize: none; height: 75px; line-height: 1.5; }
+    .full { margin-bottom: 12px; }
+
+    .submit-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+
+    .btn-post {
+      padding: 9px 22px;
+      background: #534AB7;
+      color: #EEEDFE;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-post:hover { background: #3C3489; }
+    .btn-post:disabled { background: #aaa; cursor: not-allowed; }
+
+    #f-msg { font-size: 13px; display: none; }
+    .ok { color: #0F6E56; }
+    .er { color: #993C1D; }
+
+    @media (max-width: 500px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .toggle { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <h1><i class="ti ti-map-pin"></i> Lost &amp; Found board</h1>
+    <span id="count">0 items</span>
+  </div>
+
+  <div class="filters">
+    <div class="pill active" onclick="filter('all', this)">All</div>
+    <div class="pill" onclick="filter('lost', this)"><i class="ti ti-alert-circle"></i> Lost</div>
+    <div class="pill" onclick="filter('found', this)"><i class="ti ti-circle-check"></i> Found</div>
+    <div class="pill" onclick="filter('pets', this)">Pets</div>
+    <div class="pill" onclick="filter('electronics', this)">Electronics</div>
+    <div class="pill" onclick="filter('accessories', this)">Accessories</div>
+    <div class="pill" onclick="filter('documents', this)">Documents</div>
+  </div>
+
+  <div class="grid" id="board"></div>
+
+  <div class="divider"></div>
+
+  <div class="form-card">
+    <p class="form-title">Post an item</p>
+
+    <div class="toggle">
+      <button class="tog-btn active-lost" id="tog-lost" onclick="setType('lost')">
+        <i class="ti ti-alert-circle"></i> I lost something
+      </button>
+      <button class="tog-btn" id="tog-found" onclick="setType('found')">
+        <i class="ti ti-circle-check"></i> I found something
+      </button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Item name</label>
+        <input type="text" id="f-name" placeholder="e.g. Black wallet">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="f-cat">
+          <option value="accessories">Accessories</option>
+          <option value="electronics">Electronics</option>
+          <option value="pets">Pets</option>
+          <option value="documents">Documents</option>
+          <option value="clothing">Clothing</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field full">
+      <label>Location</label>
+      <input type="text" id="f-loc" placeholder="e.g. Near SM Mall, Entrance 3">
+    </div>
+
+    <div class="field full">
+      <label>Description <span style="color:#aaa;font-weight:400">(optional)</span></label>
+      <textarea id="f-desc" placeholder="Any identifying details..."></textarea>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-post" id="btn" onclick="post()">Post item</button>
+      <span id="f-msg"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ✏️ Paste your Apps Script Web App URL here
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBSJ1fPtLZbvAk0M0NNGGE0DTkah1p9Mk9iE7hk66jDbWNammXWFpuionMTdJBaZRdew/exec';
+
+  const catIcon  = { accessories:'👜', electronics:'📱', pets:'🐾', documents:'📄', clothing:'👕', other:'📦' };
+  const catLabel = { accessories:'Accessories', electronics:'Electronics', pets:'Pets', documents:'Documents', clothing:'Clothing', other:'Other' };
+
+  let items = [];
+  let activeFilter = 'all';
+  let postType = 'lost';
+
+  function render() {
+    const board = document.getElementById('board');
+    const filtered = items.filter(i =>
+      activeFilter === 'all' || i.type === activeFilter || i.category === activeFilter
+    );
+
+    document.getElementById('count').textContent =
+      filtered.length + ' item' + (filtered.length !== 1 ? 's' : '');
+
+    if (!filtered.length) {
+      board.innerHTML = `<div class="empty"><i class="ti ti-inbox"></i>No items yet. Be the first to post!</div>`;
+      return;
+    }
+
+    board.innerHTML = filtered.map(i => `
+      <div class="card">
+        <div class="cat-icon">${catIcon[i.category] || '📦'}</div>
+        <span class="badge ${i.type}">
+          <i class="ti ti-${i.type === 'lost' ? 'alert-circle' : 'circle-check'}" style="font-size:11px"></i>
+          ${i.type === 'lost' ? 'Lost' : 'Found'}
+        </span>
+        <h3>${i.name}</h3>
+        <p class="loc"><i class="ti ti-map-pin" style="font-size:12px"></i>${i.location}</p>
+        <p class="meta">${i.date} · ${catLabel[i.category] || 'Other'}</p>
+      </div>
+    `).join('');
+  }
+
+  function filter(f, el) {
+    activeFilter = f;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  function setType(t) {
+    postType = t;
+    document.getElementById('tog-lost').className  = 'tog-btn' + (t === 'lost'  ? ' active-lost'  : '');
+    document.getElementById('tog-found').className = 'tog-btn' + (t === 'found' ? ' active-found' : '');
+  }
+
+  function post() {
+    const name = document.getElementById('f-name').value.trim();
+    const loc  = document.getElementById('f-loc').value.trim();
+    const cat  = document.getElementById('f-cat').value;
+    const desc = document.getElementById('f-desc').value.trim();
+    const msg  = document.getElementById('f-msg');
+    const btn  = document.getElementById('btn');
+
+    if (!name || !loc) {
+      msg.textContent = 'Please fill in item name and location.';
+      msg.className = 'er';
+      msg.style.display = 'inline';
+      return;
+    }
+
+    const now  = new Date();
+    const date = `${now.toLocaleString('default', { month: 'short' })} ${now.getDate()}`;
+
+    const fd = new FormData();
+    fd.append('type',        postType);
+    fd.append('name',        name);
+    fd.append('category',    cat);
+    fd.append('location',    loc);
+    fd.append('description', desc);
+
+    btn.disabled = true;
+    btn.textContent = 'Posting…';
+    msg.style.display = 'none';
+
+    fetch(SCRIPT_URL, { method: 'POST', body: fd })
+      .then(() => {
+        items.unshift({ type: postType, name, category: cat, location: loc, description: desc, date });
+        document.getElementById('f-name').value = '';
+        document.getElementById('f-loc').value  = '';
+        document.getElementById('f-desc').value = '';
+        msg.textContent = 'Posted and saved to Google Sheet!';
+        msg.className = 'ok';
+        msg.style.display = 'inline';
+        btn.textContent = 'Post item';
+        btn.disabled = false;
+        activeFilter = 'all';
+        document.querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('active', i === 0));
+        render();
+      })
+      .catch(() => {
+        msg.textContent = 'Something went wrong. Try again.';
+        msg.className = 'er';
+        msg.style.display = 'inline';
+        btn.disabled = false;
+        btn.textContent = 'Post item';
+      });
+  }
+
+  render();
+</script>
+
+</body>
+</html>
